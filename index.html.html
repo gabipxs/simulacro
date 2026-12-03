@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIMULACRO // Ambiente Virtual Interativo — Gabi Pereira</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@600;800;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Orbitron', 'sans-serif'],
+            sans: ['Rajdhani', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            simuBlack: '#060709',
+            simuPanel: '#0d0f14',
+            simuAcid: '#eaff00',
+            simuPink: '#ff1e7a',
+            simuCyan: '#00f0ff',
+            simuMatrix: '#39ff14',
+            simuPurple: '#9d4edd',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* ==========================================================================
+       AMBIENTE VIRTUAL SIMULACRO // SURREALISMO DIGITAL, CYBERPUNK & MATRIX
+       ========================================================================== */
+    :root {
+      --simu-acid: #eaff00;
+      --simu-pink: #ff1e7a;
+      --simu-cyan: #00f0ff;
+      --simu-matrix: #39ff14;
+      --simu-bg: #060709;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--simu-bg);
+      color: #e4e4e7;
+      font-family: 'Rajdhani', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Canvas Matrix em segundo plano */
+    #matrixCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      opacity: 0.24;
+      pointer-events: none;
+    }
+
+    /* Textura de película plástica / ruído orgânico-digital */
+    .plastic-sheen {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(255, 30, 122, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 82% 78%, rgba(0, 240, 255, 0.11) 0%, transparent 48%),
+        radial-gradient(circle at 50% 50%, rgba(234, 255, 0, 0.04) 0%, transparent 65%);
+    }
+
+    /* Scanlines sutis estilo monitor CRT / HUD */
+    .hud-scanlines {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      pointer-events: none;
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.24) 50%
+      );
+      background-size: 100% 3px;
+      opacity: 0.35;
+    }
+
+    /* Moldura Chanfrada Estilo HUD Cyberpunk (inspirada no Poster 03) */
+    .cyber-hud-frame {
+      position: relative;
+      background: rgba(13, 15, 20, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.75);
+    }
+
+    .cyber-hud-frame::before,
+    .cyber-hud-frame::after {
+      content: '';
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      pointer-events: none;
+    }
+
+    .cyber-hud-frame::before {
+      top: -1px;
+      left: -1px;
+      border-top: 2px solid var(--simu-acid);
+      border-left: 2px solid var(--simu-acid);
+    }
+
+    .cyber-hud-frame::after {
+      bottom: -1px;
+      right: -1px;
+      border-bottom: 2px solid var(--simu-pink);
+      border-right: 2px solid var(--simu-pink);
+    }
+
+    /* Palco 3D Interativo da Obra (Preserva 100% da imagem original sem alterações) */
+    .artwork-stage {
+      perspective: 1200px;
+    }
+
+    .artwork-tilt-card {
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out, box-shadow 0.25s ease;
+    }
+
+    /* Imagem original sem NENHUM filtro, corte ou alteração */
+    .raw-artwork-img {
+      display: block;
+      max-width: 100%;
+      max-height: 68vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      filter: none !important;
+      mix-blend-mode: normal !important;
+    }
+
+    /* Animação opcional de rotação quando o usuário ativa o "Modo Leitor de CD" */
+    @keyframes spinDisc {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .cd-spinning {
+      animation: spinDisc 14s linear infinite;
+    }
+
+    /* Barra de rolagem */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #060709;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #ff1e7a, #eaff00);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="selection:bg-simuPink selection:text-white">
+
+  <!-- Camadas de Atmosfera -->
+  <canvas id="matrixCanvas" aria-hidden="true"></canvas>
+  <div class="plastic-sheen" aria-hidden="true"></div>
+  <div class="hud-scanlines" aria-hidden="true"></div>
+
+  <!-- Toast de Feedback -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- ==========================================================================
+       HEADER HUD // TERMINAL DE IDENTIFICAÇÃO
+       ========================================================================== -->
+  <header class="sticky top-0 z-40 bg-simuBlack/85 backdrop-blur-md border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-simuPanel border border-simuAcid/70 flex items-center justify-center text-simuAcid shadow-[0_0_15px_rgba(234,255,0,0.25)]">
+          <i class="fa-solid fa-compact-disc text-base"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-display font-black tracking-widest text-sm sm:text-base text-white">SIMULACRO // SIMU</span>
+            <span class="px-2 py-0.5 rounded bg-simuPink/20 border border-simuPink/50 font-mono text-[10px] text-simuPink uppercase">SYS.ACTIVE</span>
+          </div>
+          <p class="font-mono text-[11px] text-zinc-400">GABI PEREIRA &bull; 22 ANOS &bull; DESIGNER GRÁFICA &amp; CONTEUDISTA</p>
+        </div>
+      </div>
+
+      <div class="flex items-center flex-wrap gap-2">
+        <!-- Botão Upload em Lote dos 3 Arquivos Originais -->
+        <label class="cursor-pointer px-3.5 py-2 rounded-lg bg-simuAcid text-simuBlack font-display font-extrabold text-xs uppercase tracking-wider hover:brightness-110 transition flex items-center gap-2 shadow-[0_0_18px_rgba(234,255,0,0.35)]">
+          <i class="fa-solid fa-upload"></i>
+          <span>Carregar Arquivos Originais</span>
+          <input type="file" accept="image/*" multiple onchange="handleBatchUpload(event)" class="hidden" />
+        </label>
+
+        <!-- Sintetizador Ambiental Cyberpunk/Darkwave -->
+        <button id="audioToggleBtn" type="button" onclick="toggleSimuAudio()"
+          class="px-3 py-2 rounded-lg bg-simuPanel border border-simuCyan/50 text-simuCyan hover:bg-simuCyan/15 font-mono text-xs flex items-center gap-2 transition">
+          <i class="fa-solid fa-wave-square"></i>
+          <span id="audioBtnLabel">ÁUDIO: OFF</span>
+        </button>
+
+        <!-- Exportar HTML Pronto para GitHub Pages -->
+        <button type="button" onclick="downloadGitHubReadyHtml()"
+          class="px-3 py-2 rounded-lg bg-simuPanel border border-simuPink/50 text-pink-200 hover:border-simuPink hover:text-white font-mono text-xs flex items-center gap-1.5 transition"
+          title="Baixar index.html com suas imagens embutidas para o GitHub">
+          <i class="fa-brands fa-github text-simuPink"></i>
+          <span class="hidden sm:inline">Exportar GitHub</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==========================================================================
+       CONTEÚDO PRINCIPAL
+       ========================================================================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- MANIFESTO CONCEITUAL DO PROJETO SIMULACRO -->
+    <section class="cyber-hud-frame rounded-2xl p-6 sm:p-8">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="space-y-3 max-w-3xl">
+          <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
+            <span class="px-2.5 py-1 rounded bg-simuMatrix/15 border border-simuMatrix/40 text-simuMatrix">CONCEITO // SURREALISMO DIGITAL</span>
+            <span class="px-2.5 py-1 rounded bg-simuPink/15 border border-simuPink/40 text-simuPink">ORGÂNICO &harr; DIGITAL</span>
+            <span class="px-2.5 py-1 rounded bg-simuCyan/15 border border-simuCyan/40 text-simuCyan">CYBERPUNK &bull; MATRIX</span>
+          </div>
+
+          <h1 class="font-display font-black text-3xl sm:text-5xl tracking-wider text-white">
+            PROJETO <span class="text-simuAcid">SIMULACRO</span>
+          </h1>
+
+          <p class="text-zinc-200 text-base sm:text-lg leading-relaxed">
+            Um estudo visual sobre o surrealismo digital e a linha tênue entre o orgânico e o sintético, atravessado por referências de <strong>Cyberpunk</strong> e <strong>Matrix</strong>. Todas as peças originais — a mídia física em CD e os dois pôsteres conceituais — são exibidas aqui em sua integridade original, sem filtros, cortes ou alterações.
+          </p>
+        </div>
+
+        <!-- Cartão da Autora -->
+        <div class="shrink-0 rounded-xl bg-simuBlack/80 border border-white/15 p-4 sm:p-5 lg:w-72 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[11px] text-simuAcid uppercase tracking-widest">AUTORIA</span>
+            <span class="font-mono text-[11px] text-zinc-400">2026</span>
+          </div>
+          <h2 class="font-display font-bold text-lg text-white">Gabi Pereira</h2>
+          <p class="font-mono text-xs text-simuCyan">22 anos &bull; Designer Gráfica &amp; Conteudista</p>
+          <p class="text-xs text-zinc-400 leading-relaxed">
+            Direção de arte, identidade visual, colagem digital e narrativa conceitual.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         ESTAÇÃO INTERATIVA DE EXIBIÇÃO (3 PEÇAS ORIGINAIS INTACTAS)
+         ========================================================================== -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- COLUNA ESQUERDA: SELETOR DE PEÇAS & SLOTS DE UPLOAD INDIVIDUAL (4 cols) -->
+      <div class="lg:col-span-4 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display font-bold text-sm uppercase tracking-widest text-simuCyan flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-simuAcid"></span>
+            PEÇAS DO ARQUIVO (03)
+          </h2>
+          <span class="font-mono text-[11px] text-zinc-400">100% ORIGINAL</span>
+        </div>
+
+        <div id="artifactCardsList" class="space-y-3">
+          <!-- Renderizado dinamicamente via JS -->
+        </div>
+
+        <!-- Aviso de Integridade & GitHub -->
+        <div class="rounded-xl bg-simuPanel/90 border border-white/10 p-4 space-y-2">
+          <p class="font-mono text-xs text-simuAcid flex items-center gap-2">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>PRESERVAÇÃO INTEGRAL</span>
+          </p>
+          <p class="text-xs text-zinc-300 leading-relaxed">
+            Nenhuma camada, tipografia, textura ou cor das suas artes é modificada. Se os arquivos já estiverem na pasta <code class="text-simuCyan">assets/</code> do GitHub, carregam automaticamente; ou clique em <strong>Carregar Imagem</strong> em cada peça.
+          </p>
+        </div>
+      </div>
+
+      <!-- COLUNA DIREITA: PALCO DE INSPEÇÃO INTERATIVA EM ALTA DEFINIÇÃO (8 cols) -->
+      <div class="lg:col-span-8 cyber-hud-frame rounded-2xl p-4 sm:p-6 space-y-4">
+        <!-- Barra Superior do Palco -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
+          <div>
+            <span id="stageCodeBadge" class="font-mono text-[11px] text-simuPink uppercase tracking-widest">ARQUIVO // 01</span>
+            <h3 id="stageTitle" class="font-display font-bold text-lg sm:text-xl text-white">
+              SIMU_PROJ_CD.jpg — Mídia Física
+            </h3>
+          </div>
+
+          <div class="flex items-center flex-wrap gap-2">
+            <!-- Botão Girar Disco (apenas visual no palco quando na peça do CD) -->
+            <button id="spinCdBtn" type="button" onclick="toggleCdSpin()"
+              class="hidden px-3 py-1.5 rounded-lg bg-simuBlack border border-simuAcid/60 text-simuAcid hover:bg-simuAcid hover:text-simuBlack font-mono text-xs font-bold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-rotate"></i>
+              <span id="spinCdLabel">Girar Disco</span>
+            </button>
+
+            <!-- Botão Luz de Inspeção / Tilt 3D -->
+            <button id="tiltToggleBtn" type="button" onclick="toggleTiltEffect()"
+              class="px-3 py-1.5 rounded-lg bg-simuBlack border border-simuCyan/50 text-simuCyan font-mono text-xs transition flex items-center gap-1.5">
+              <i class="fa-solid fa-cube"></i>
+              <span id="tiltToggleLabel">Perspectiva 3D: ON</span>
+            </button>
+
+            <!-- Botão Tela Cheia / Lupa -->
+            <button type="button" onclick="openLightbox()"
+              class="px-3 py-1.5 rounded-lg bg-simuBlack border border-white/25 text-white hover:border-simuPink hover:text-simuPink font-mono text-xs transition flex items-center gap-1.5">
+              <i class="fa-solid fa-expand"></i>
+              <span>Tela Cheia</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Área de Exibição da Obra Original -->
+        <div id="artworkStage" class="artwork-stage relative min-h-[380px] sm:min-h-[500px] rounded-xl bg-[#040507] border border-white/10 flex items-center justify-center p-4 sm:p-6 overflow-hidden">
+          <!-- Grade sutil de mesa de luz atrás da obra -->
+          <div class="absolute inset-0 opacity-15 pointer-events-none"
+            style="background-image: linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px); background-size: 32px 32px;"></div>
+
+          <!-- Container com Tilt 3D suave que exibe a imagem 100% original -->
+          <div id="artworkTiltCard" class="artwork-tilt-card relative z-10 flex items-center justify-center">
+            <img id="stageImage" src="" alt="Obra Original Simulacro" class="raw-artwork-img rounded-lg shadow-[0_20px_60px_rgba(0,0,0,0.9)]" />
+          </div>
+
+          <!-- Estado de Upload Direto caso o arquivo local ainda não tenha sido vinculado -->
+          <div id="stageUploadPrompt" class="hidden relative z-10 max-w-md w-full rounded-2xl bg-simuPanel/95 border-2 border-dashed border-simuAcid/60 p-6 sm:p-8 text-center space-y-4">
+            <div class="w-14 h-14 mx-auto rounded-xl bg-simuAcid/15 border border-simuAcid text-simuAcid flex items-center justify-center text-2xl">
+              <i class="fa-regular fa-image"></i>
+            </div>
+            <div class="space-y-1">
+              <p class="font-display font-bold text-base text-white uppercase">Vincular Arquivo Original</p>
+              <p id="promptFilenameText" class="font-mono text-xs text-simuCyan">SIMU_PROJ_CD.jpg</p>
+              <p class="text-xs text-zinc-400 pt-1">
+                Selecione o arquivo original do seu computador para exibi-lo aqui sem nenhuma alteração.
+              </p>
+            </div>
+            <label class="cursor-pointer inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-simuAcid text-simuBlack font-display font-extrabold text-xs uppercase tracking-wider hover:brightness-110 transition">
+              <i class="fa-solid fa-folder-open"></i>
+              <span>Selecionar Imagem Original</span>
+              <input id="stageSingleUploadInput" type="file" accept="image/*" onchange="handleSingleStageUpload(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Ficha Técnica da Peça Selecionada -->
+        <div class="rounded-xl bg-simuBlack/70 border border-white/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <p id="stageConceptDesc" class="text-sm text-zinc-200 leading-relaxed">
+              Descrição conceitual da peça...
+            </p>
+            <p id="stageFileMeta" class="font-mono text-[11px] text-zinc-400">
+              Arquivo: assets/SIMU_PROJ_CD.jpg
+            </p>
+          </div>
+
+          <label class="cursor-pointer shrink-0 px-3.5 py-2 rounded-lg bg-simuPanel border border-simuCyan/50 text-simuCyan hover:bg-simuCyan hover:text-simuBlack font-mono text-xs font-bold transition flex items-center gap-2 self-start sm:self-center">
+            <i class="fa-solid fa-upload"></i>
+            <span>Trocar / Subir Arquivo</span>
+            <input type="file" accept="image/*" onchange="handleSingleStageUpload(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ==========================================================================
+       LIGHTBOX TELA CHEIA (INSPEÇÃO 1:1 SEM INTERFERÊNCIA VISUAL)
+       ========================================================================== -->
+  <div id="lightboxModal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-black/95 p-4">
+    <button type="button" onclick="closeLightbox()"
+      class="fixed top-5 right-5 z-[95] w-11 h-11 rounded-xl bg-simuPanel border border-simuPink text-simuPink hover:bg-simuPink hover:text-white flex items-center justify-center transition">
+      <i class="fa-solid fa-xmark text-lg"></i>
+    </button>
+
+    <div class="max-w-full max-h-full flex flex-col items-center justify-center gap-3">
+      <img id="lightboxImg" src="" alt="Inspeção em Tela Cheia" class="max-w-[95vw] max-h-[85vh] object-contain rounded-md" />
+      <p id="lightboxCaption" class="font-mono text-xs text-zinc-300 text-center"></p>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       JAVASCRIPT // LÓGICA DO AMBIENTE VIRTUAL SIMULACRO
+       ========================================================================== -->
+  <script>
+    /**
+     * ESTRUTURA DAS 3 PEÇAS ORIGINAIS DO PROJETO SIMULACRO
+     * Preserva os nomes originais dos arquivos para funcionamento automático no GitHub (pasta assets/)
+     * e aceita upload direto do computador via FileReader sem alterar nenhum pixel da imagem.
+     */
+    const DEFAULT_SIMU_ARTIFACTS = [
+      {
+        id: 'simu-cd',
+        code: 'PEÇA 01 // MÍDIA FÍSICA',
+        title: 'SIMU — Capa & Disco (CD)',
+        filename: 'SIMU_PROJ_CD.jpg',
+        defaultPath: 'assets/SIMU_PROJ_CD.jpg',
+        imageData: '',
+        isDisc: true,
+        description: 'Arte de mídia física em estojo acrílico (Jewel Case) explorando a materialidade do digital: trilhas de circuito impresso, tipografia modular, selo adesivo e contrastes cromáticos ácidos.'
+      },
+      {
+        id: 'simu-poster-02',
+        code: 'PEÇA 02 // POSTER TEASER',
+        title: 'SIMULACRO — Coming Soon',
+        filename: 'SIMU_PROJ_Poster-02.jpg',
+        defaultPath: 'assets/SIMU_PROJ_Poster-02.jpg',
+        imageData: '',
+        isDisc: false,
+        description: 'Pôster conceitual envolto em textura plástica orgânica sobre chuva de código numérico inspirada em Matrix, com tipografia desenhada como cabos/fios e QR Code integrado.'
+      },
+      {
+        id: 'simu-poster-03',
+        code: 'PEÇA 03 // POSTER NARRATIVO',
+        title: 'SIMU — Visores HUD & Olhar Cibernético',
+        filename: 'SIMU_PROJ_Poster-03.jpg',
+        defaultPath: 'assets/SIMU_PROJ_Poster-03.jpg',
+        imageData: '',
+        isDisc: false,
+        description: 'Composição em três visores de interface futurista (HUD) que tensionam o olhar humano em meio-tom digital e paisagens urbanas noturnas de estética cyberpunk.'
+      }
+    ];
+
+    const STORAGE_KEY = 'simulacro_virtual_env_v1';
+    let artifacts = loadArtifacts();
+    let activeArtifactId = artifacts[0].id;
+    let tiltEnabled = true;
+    let cdSpinning = false;
+
+    function loadArtifacts() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length === 3) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_SIMU_ARTIFACTS));
+    }
+
+    function saveArtifacts() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(artifacts));
+      } catch (e) {
+        showToast('Aviso: imagem muito pesada para salvar no cache local, mas já está ativa na sessão.', 'info');
+      }
+    }
+
+    function getActiveArtifact() {
+      return artifacts.find(a => a.id === activeArtifactId) || artifacts[0];
+    }
+
+    function getArtifactSource(art) {
+      return art.imageData && art.imageData.trim() !== '' ? art.imageData : art.defaultPath;
+    }
+
+    // ==========================================================================
+    // RENDERIZAÇÃO DOS CARTÕES LATERAIS E DO PALCO PRINCIPAL
+    // ==========================================================================
+    function renderAll() {
+      renderArtifactCards();
+      renderStage();
+    }
+
+    function renderArtifactCards() {
+      const container = document.getElementById('artifactCardsList');
+      container.innerHTML = artifacts.map(art => {
+        const isActive = art.id === activeArtifactId;
+        const src = getArtifactSource(art);
+        const borderStyle = isActive
+          ? 'border-simuAcid bg-simuPanel shadow-[0_0_20px_rgba(234,255,0,0.18)]'
+          : 'border-white/10 bg-simuPanel/60 hover:border-simuCyan/50';
+
+        return `
+          <div onclick="selectArtifact('${art.id}')"
+            class="cursor-pointer rounded-xl border p-3.5 transition flex items-center gap-3.5 ${borderStyle}">
+            <!-- Miniatura fiel -->
+            <div class="w-16 h-16 rounded-lg bg-simuBlack border border-white/15 overflow-hidden shrink-0 flex items-center justify-center">
+              <img src="${src}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" alt="${art.title}" class="w-full h-full object-cover" />
+              <div class="hidden w-full h-full items-center justify-center text-simuAcid font-mono text-[10px] text-center p-1">
+                ${art.filename.replace('SIMU_PROJ_', '')}
+              </div>
+            </div>
+
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-mono text-[10px] text-simuPink uppercase">${art.code}</span>
+                ${art.imageData ? '<span class="w-2 h-2 rounded-full bg-simuMatrix" title="Arquivo carregado"></span>' : ''}
+              </div>
+              <h3 class="font-display font-bold text-sm text-white truncate mt-0.5">${art.title}</h3>
+              <p class="font-mono text-[11px] text-zinc-400 truncate">${art.filename}</p>
+            </div>
+
+            <!-- Botão rápido de upload individual -->
+            <label onclick="event.stopPropagation()"
+              class="cursor-pointer w-8 h-8 rounded-lg bg-simuBlack border border-white/15 hover:border-simuAcid text-zinc-300 hover:text-simuAcid flex items-center justify-center shrink-0 transition"
+              title="Carregar ${art.filename}">
+              <i class="fa-solid fa-upload text-xs"></i>
+              <input type="file" accept="image/*" onchange="handleSpecificUpload(event, '${art.id}')" class="hidden" />
+            </label>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderStage() {
+      const art = getActiveArtifact();
+      const src = getArtifactSource(art);
+
+      document.getElementById('stageCodeBadge').textContent = art.code;
+      document.getElementById('stageTitle').textContent = `${art.filename} — ${art.title}`;
+      document.getElementById('stageConceptDesc').textContent = art.description;
+      document.getElementById('stageFileMeta').textContent = art.imageData
+        ? `Arquivo original carregado em memória: ${art.filename}`
+        : `Caminho GitHub: ${art.defaultPath}`;
+      document.getElementById('promptFilenameText').textContent = art.filename;
+
+      // Botão girar disco apenas para a peça do CD
+      const spinBtn = document.getElementById('spinCdBtn');
+      const imgEl = document.getElementById('stageImage');
+      if (art.isDisc) {
+        spinBtn.classList.remove('hidden');
+      } else {
+        spinBtn.classList.add('hidden');
+        cdSpinning = false;
+        imgEl.classList.remove('cd-spinning');
+        document.getElementById('spinCdLabel').textContent = 'Girar Disco';
+      }
+
+      const promptEl = document.getElementById('stageUploadPrompt');
+      imgEl.onload = () => {
+        imgEl.classList.remove('hidden');
+        promptEl.classList.add('hidden');
+      };
+      imgEl.onerror = () => {
+        imgEl.classList.add('hidden');
+        promptEl.classList.remove('hidden');
+      };
+
+      imgEl.src = src;
+    }
+
+    function selectArtifact(id) {
+      activeArtifactId = id;
+      renderAll();
+    }
+
+    // ==========================================================================
+    // UPLOAD DE IMAGENS ORIGINAIS (SEM MODIFICAR NENHUM ELEMENTO)
+    // ==========================================================================
+    function readImageFileAsOriginal(file, callback) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          callback(reader.result);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleSingleStageUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const art = getActiveArtifact();
+
+      readImageFileAsOriginal(file, (dataUrl) => {
+        art.imageData = dataUrl;
+        saveArtifacts();
+        renderAll();
+        showToast(`"${file.name}" exibida em sua forma original!`, 'success');
+      });
+      event.target.value = '';
+    }
+
+    function handleSpecificUpload(event, artifactId) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const art = artifacts.find(a => a.id === artifactId);
+      if (!art) return;
+
+      readImageFileAsOriginal(file, (dataUrl) => {
+        art.imageData = dataUrl;
+        activeArtifactId = artifactId;
+        saveArtifacts();
+        renderAll();
+        showToast(`Peça "${art.title}" carregada com sucesso!`, 'success');
+      });
+      event.target.value = '';
+    }
+
+    /**
+     * Upload em lote inteligente: associa automaticamente os arquivos pelo nome
+     * (CD, Poster-02, Poster-03) ou preenche os slots disponíveis na ordem.
+     */
+    function handleBatchUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+
+      let loadedCount = 0;
+
+      files.forEach((file, idx) => {
+        const lower = file.name.toLowerCase();
+        let targetArt = null;
+
+        if (lower.includes('cd')) {
+          targetArt = artifacts.find(a => a.id === 'simu-cd');
+        } else if (lower.includes('02') || lower.includes('soon')) {
+          targetArt = artifacts.find(a => a.id === 'simu-poster-02');
+        } else if (lower.includes('03')) {
+          targetArt = artifacts.find(a => a.id === 'simu-poster-03');
+        } else {
+          targetArt = artifacts[idx % artifacts.length];
+        }
+
+        if (targetArt) {
+          readImageFileAsOriginal(file, (dataUrl) => {
+            targetArt.imageData = dataUrl;
+            loadedCount++;
+            if (loadedCount === files.length) {
+              saveArtifacts();
+              renderAll();
+              showToast(`${loadedCount} arquivo(s) original(is) carregado(s) sem alterações!`, 'success');
+            }
+          });
+        }
+      });
+
+      event.target.value = '';
+    }
+
+    // ==========================================================================
+    // INTERATIVIDADE DO PALCO (PERSPECTIVA 3D, ROTAÇÃO DO CD & TELA CHEIA)
+    // ==========================================================================
+    const stageEl = document.getElementById('artworkStage');
+    const tiltCardEl = document.getElementById('artworkTiltCard');
+
+    stageEl.addEventListener('mousemove', (e) => {
+      if (!tiltEnabled) return;
+      const rect = stageEl.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      tiltCardEl.style.transform = `rotateY(${x * 12}deg) rotateX(${-y * 12}deg)`;
+    });
+
+    stageEl.addEventListener('mouseleave', () => {
+      tiltCardEl.style.transform = 'rotateY(0deg) rotateX(0deg)';
+    });
+
+    function toggleTiltEffect() {
+      tiltEnabled = !tiltEnabled;
+      document.getElementById('tiltToggleLabel').textContent = `Perspectiva 3D: ${tiltEnabled ? 'ON' : 'OFF'}`;
+      if (!tiltEnabled) {
+        tiltCardEl.style.transform = 'rotateY(0deg) rotateX(0deg)';
+      }
+    }
+
+    function toggleCdSpin() {
+      const imgEl = document.getElementById('stageImage');
+      cdSpinning = !cdSpinning;
+      if (cdSpinning) {
+        imgEl.classList.add('cd-spinning');
+        document.getElementById('spinCdLabel').textContent = 'Pausar Disco';
+      } else {
+        imgEl.classList.remove('cd-spinning');
+        document.getElementById('spinCdLabel').textContent = 'Girar Disco';
+      }
+    }
+
+    function openLightbox() {
+      const art = getActiveArtifact();
+      const src = getArtifactSource(art);
+      const modal = document.getElementById('lightboxModal');
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxCaption').textContent = `${art.filename} — ${art.title} (Exibição Original 100%)`;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById('lightboxModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // ==========================================================================
+    // EXPORTAR INDEX.HTML PRONTO PARA GITHUB PAGES
+    // ==========================================================================
+    function downloadGitHubReadyHtml() {
+      try {
+        let htmlSource = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const serialized = JSON.stringify(artifacts, null, 2);
+        const regex = /const DEFAULT_SIMU_ARTIFACTS = \[[\s\S]*?\n    \];/;
+        if (regex.test(htmlSource)) {
+          htmlSource = htmlSource.replace(regex, `const DEFAULT_SIMU_ARTIFACTS = ${serialized};`);
+        }
+        const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Arquivo index.html exportado com suas artes embutidas!', 'success');
+      } catch (err) {
+        showToast('Erro ao gerar o arquivo para download.', 'error');
+      }
+    }
+
+    // ==========================================================================
+    // CHUVA DIGITAL MATRIX DE FUNDO (CANVAS)
+    // ==========================================================================
+    function initMatrixRain() {
+      const canvas = document.getElementById('matrixCanvas');
+      const ctx = canvas.getContext('2d');
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      const chars = '0123456789SIMULACROABCDEF';
+      const fontSize = 14;
+      let columns = Math.floor(canvas.width / fontSize);
+      let drops = Array(columns).fill(1);
+
+      window.addEventListener('resize', () => {
+        columns = Math.floor(canvas.width / fontSize);
+        drops = Array(columns).fill(1);
+      });
+
+      setInterval(() => {
+        ctx.fillStyle = 'rgba(6, 7, 9, 0.08)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.font = fontSize + 'px JetBrains Mono, monospace';
+        for (let i = 0; i < drops.length; i++) {
+          const text = chars[Math.floor(Math.random() * chars.length)];
+          ctx.fillStyle = i % 7 === 0 ? '#eaff00' : (i % 5 === 0 ? '#ff1e7a' : '#39ff14');
+          ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+          if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+            drops[i] = 0;
+          }
+          drops[i]++;
+        }
+      }, 55);
+    }
+
+    // ==========================================================================
+    // TRILHA SONORA AMBIENTE SYNTH / CYBERPUNK (TONE.JS)
+    // ==========================================================================
+    let isAudioPlaying = false;
+    let audioLoop = null;
+
+    async function toggleSimuAudio() {
+      const btn = document.getElementById('audioToggleBtn');
+      const label = document.getElementById('audioBtnLabel');
+
+      if (!isAudioPlaying) {
+        try {
+          await Tone.start();
+          const filter = new Tone.Filter(360, 'lowpass').toDestination();
+          const reverb = new Tone.Reverb({ decay: 5, wet: 0.5 }).connect(filter);
+
+          const drone = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'sawtooth' },
+            envelope: { attack: 1.5, decay: 0.8, sustain: 0.7, release: 3 }
+          }).connect(reverb);
+          drone.volume.value = -18;
+
+          const pulse = new Tone.MonoSynth({
+            oscillator: { type: 'square' },
+            envelope: { attack: 0.01, decay: 0.18, sustain: 0.1, release: 0.3 }
+          }).connect(filter);
+          pulse.volume.value = -16;
+
+          const notes = ['D1', 'D1', 'F1', 'A1', 'C2', 'A1', 'G1', 'F1'];
+          let step = 0;
+
+          audioLoop = new Tone.Loop((time) => {
+            pulse.triggerAttackRelease(notes[step % notes.length], '8n', time);
+            if (step % 8 === 0) {
+              drone.triggerAttackRelease(['D3', 'F3', 'A3'], '1m', time);
+            }
+            step++;
+          }, '8n').start(0);
+
+          Tone.Transport.bpm.value = 96;
+          Tone.Transport.start();
+
+          isAudioPlaying = true;
+          label.textContent = 'ÁUDIO: ON';
+          btn.classList.add('border-simuAcid', 'text-simuAcid');
+          showToast('Ambiência sonora SIMULACRO ativada.', 'info');
+        } catch (e) {
+          showToast('Não foi possível iniciar o áudio.', 'error');
+        }
+      } else {
+        Tone.Transport.stop();
+        if (audioLoop) {
+          audioLoop.dispose();
+          audioLoop = null;
+        }
+        isAudioPlaying = false;
+        label.textContent = 'ÁUDIO: OFF';
+        btn.classList.remove('border-simuAcid', 'text-simuAcid');
+      }
+    }
+
+    // ==========================================================================
+    // TOAST & UTILITÁRIOS
+    // ==========================================================================
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toastBox');
+      const el = document.createElement('div');
+      const border = type === 'success' ? 'border-simuAcid text-simuAcid' : 'border-simuCyan text-simuCyan';
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl bg-simuPanel/95 border ${border} font-mono text-xs shadow-xl transition-all duration-300`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initMatrixRain();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
