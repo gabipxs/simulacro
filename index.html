@@ -248,13 +248,6 @@
           03. Poster Teaser
         </button>
 
-        <button id="packagerOpenBtn" type="button" onclick="openPackagerModal()"
-          class="px-3 py-2 rounded-lg cyber-hud-frame border-simuAcid/60 text-simuAcid hover:bg-simuAcid hover:text-simuBlack font-mono text-[11px] font-bold flex items-center gap-1.5 transition cursor-pointer"
-          title="Embutir imagens originais sem alterar pixels e baixar HTML definitivo">
-          <i class="fa-solid fa-box-archive"></i>
-          <span>EMPACOTAR HTML</span>
-        </button>
-
         <button id="audioToggleBtn" type="button" onclick="toggleSimuAudio()"
           class="px-3 py-2 rounded-lg cyber-hud-frame border-simuCyan/50 text-simuCyan hover:bg-simuCyan/15 font-mono text-[11px] flex items-center gap-1.5 transition cursor-pointer">
           <i class="fa-solid fa-wave-square"></i>
@@ -582,109 +575,64 @@
   </div>
 
   <!-- ==========================================================================
-       MODAL EMPACOTADOR DEFINITIVO (CAMINHO B — EMBUTIR PIXELS ORIGINAIS NO HTML)
-       ========================================================================== -->
-  <div id="packagerModal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-black/90 backdrop-blur-md p-3 sm:p-6">
-    <div class="cyber-hud-frame max-w-4xl w-full rounded-2xl p-5 sm:p-7 border-t-2 border-t-simuAcid border-b-2 border-b-simuCyan space-y-5 max-h-[94vh] overflow-y-auto">
-      <div class="flex items-start justify-between gap-3 pb-3 border-b border-white/10">
-        <div>
-          <span class="font-mono text-[11px] text-simuAcid uppercase tracking-widest">CAMINHO B // ARQUIVO ÚNICO AUTOSSUFICIENTE</span>
-          <h2 class="font-display font-bold text-xl sm:text-2xl text-white">Empacotar Artes Originais no HTML</h2>
-          <p class="text-xs sm:text-sm text-zinc-300 mt-1">
-            Selecione seus arquivos originais sem nenhuma compressão ou alteração. Eles serão aplicados imediatamente nos 6 painéis/pilares 3D e embutidos dentro do <strong>index.html</strong> definitivo.
-          </p>
-        </div>
-        <button type="button" onclick="closePackagerModal()"
-          class="w-9 h-9 rounded-lg bg-simuBlack border border-simuPink/70 text-simuPink hover:bg-simuPink hover:text-white flex items-center justify-center transition cursor-pointer">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <!-- Seleção em Lote Automática -->
-      <div class="rounded-xl bg-simuBlack/90 border border-simuCyan/40 p-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p class="font-mono text-xs text-simuCyan font-bold">CARREGAMENTO RÁPIDO EM LOTE</p>
-          <p class="text-xs text-zinc-400">Selecione os 3 arquivos de uma vez; o sistema associa automaticamente pelo nome do arquivo.</p>
-        </div>
-        <label class="px-4 py-2.5 rounded-xl bg-simuCyan text-simuBlack font-display font-bold text-xs uppercase cursor-pointer hover:brightness-110 transition">
-          <i class="fa-solid fa-folder-open mr-1.5"></i>Selecionar Arquivos
-          <input type="file" accept="image/*" multiple class="hidden" onchange="handleBatchImageUpload(event)" />
-        </label>
-      </div>
-
-      <!-- Grid dos 3 Slots das Obras -->
-      <div id="packagerSlotsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
-
-      <!-- Opção de ocultar o botão empacotador no HTML final + Botão de Download -->
-      <div class="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-white/10">
-        <label class="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
-          <input id="hidePackagerInExport" type="checkbox" checked class="accent-[#eaff00] w-4 h-4" />
-          <span>Ocultar o botão "Empacotar HTML" na versão final publicada</span>
-        </label>
-
-        <button type="button" onclick="exportStandaloneHtml()"
-          class="w-full sm:w-auto px-6 py-3 rounded-xl bg-simuAcid text-simuBlack font-display font-black text-xs sm:text-sm uppercase tracking-wider hover:brightness-110 transition shadow-[0_0_25px_rgba(234,255,0,0.35)] flex items-center justify-center gap-2 cursor-pointer">
-          <i class="fa-solid fa-download"></i>
-          <span>Baixar index.html Definitivo</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==========================================================================
        JAVASCRIPT // MOTOR DO AMBIENTE VIRTUAL, MOVIMENTAÇÃO E INTERAÇÃO
        ========================================================================== -->
   <script>
-// ... existing code ... -->
-    /**
-     * DADOS DAS 3 OBRAS ORIGINAIS EXPOSTAS NA GALERIA 3D (2 PAINÉIS LATERAIS + PEDESTAL CENTRAL DO CD)
-     */
-    const SIMU_ARTIFACTS = [
-      {
+    // Dados das obras expostas (apontando para os arquivos originais na mesma pasta do GitHub)
+    const ARTIFACTS = {
+      'simu-poster-03': {
         id: 'simu-poster-03',
         code: 'PEÇA 01 // POSTER NARRATIVO',
         title: 'SIMU — Visores HUD & Olhar Cibernético',
-        filename: 'SIMU_PROJ_Poster-03_2.jpg',
-        imgId: 'img-simu-poster-03',
-        planeId: 'plane-simu-poster-03',
         src: 'SIMU_PROJ_Poster-03_2.jpg',
+        imgElId: 'img-simu-poster-03',
+        planeId: 'plane-simu-poster-03',
+        description: 'Composição em três visores futuristas que tensionam o olhar humano digital, molduras mecânicas e paisagens urbanas noturnas sob película plástica.',
+        meta: 'ARQUIVO ORIGINAL: SIMU_PROJ_Poster-03_2.jpg • FORMATO VERTICAL • SÉRIE SIMULACRO',
         isDisc: false,
-        stationPos: { x: -4.2, z: -3.5 },
-        playerTeleport: { x: -4.2, y: 0, z: -3.5, rotY: 90 },
-        description: 'Composição em três visores de interface futurista (HUD) que tensionam o olhar humano em meio-tom digital e paisagens urbanas noturnas de estética cyberpunk.'
+        exhibitPos: { x: -8.25, z: -3.5 },
+        teleportPos: { x: -5.4, y: 0, z: -3.5 },
+        teleportRotY: 90
       },
-      {
+      'simu-cd': {
         id: 'simu-cd',
         code: 'PEÇA 02 // MÍDIA FÍSICA (CD)',
-        title: 'SIMU — Capa & Disco (CD)',
-        filename: 'SIMU_PROJ_CD_2.jpg',
-        imgId: 'img-simu-cd',
-        planeId: 'plane-simu-cd',
+        title: 'SIMU — Capa & Disco Jewel Case',
         src: 'SIMU_PROJ_CD_2.jpg',
+        imgElId: 'img-simu-cd',
+        planeId: 'plane-simu-cd',
+        description: 'Projeto gráfico de mídia física explorando a materialidade do digital: trilhas de circuito impresso, tipografia modular, etiqueta adesiva e selo ácido.',
+        meta: 'ARQUIVO ORIGINAL: SIMU_PROJ_CD_2.jpg • JEWEL CASE • SÉRIE SIMULACRO',
         isDisc: true,
-        stationPos: { x: 0, z: -4.3 },
-        playerTeleport: { x: 0, y: 0, z: -4.3, rotY: 0 },
-        description: 'Arte de mídia física em estojo acrílico (Jewel Case) explorando a materialidade do digital: trilhas de circuito impresso, tipografia modular, selo adesivo e contrastes cromáticos ácidos.'
+        exhibitPos: { x: 0, z: -7.2 },
+        teleportPos: { x: 0, y: 0, z: -4.4 },
+        teleportRotY: 0
       },
-      {
+      'simu-poster-02': {
         id: 'simu-poster-02',
         code: 'PEÇA 03 // POSTER TEASER',
         title: 'SIMULACRO — Coming Soon',
-        filename: 'SIMU_PROJ_Poster-02_2.jpg',
-        imgId: 'img-simu-poster-02',
-        planeId: 'plane-simu-poster-02',
         src: 'SIMU_PROJ_Poster-02_2.jpg',
+        imgElId: 'img-simu-poster-02',
+        planeId: 'plane-simu-poster-02',
+        description: 'Textura plástica orgânica sobre chuva numérica inspirada em Matrix, tipografia desenhada com cabos, meios-tons cromáticos e QR Code integrado.',
+        meta: 'ARQUIVO ORIGINAL: SIMU_PROJ_Poster-02_2.jpg • FORMATO VERTICAL • SÉRIE SIMULACRO',
         isDisc: false,
-        stationPos: { x: 4.2, z: -3.5 },
-        playerTeleport: { x: 4.2, y: 0, z: -3.5, rotY: -90 },
-        description: 'Pôster conceitual envolto em textura plástica orgânica sobre chuva de código numérico inspirada em Matrix, com tipografia desenhada como cabos/fios e QR Code integrado.'
+        exhibitPos: { x: 8.25, z: -3.5 },
+        teleportPos: { x: 5.4, y: 0, z: -3.5 },
+        teleportRotY: -90
       }
-    ];
+    };
 
+    // Estado global da experiência
     let isModalOpen = false;
-    let modalTiltEnabled = true;
-    let cdSpinning = false;
+    let currentModalId = null;
     let nearestArtifact = null;
+    let modalTiltEnabled = true;
+    let isCdSpinning = false;
+    let audioEnabled = false;
+    let ambientSynth = null;
+    let ambientLoop = null;
 
     // Estado de movimentação do jogador (WASD / Setas / Botões na tela)
     const moveState = {
@@ -694,449 +642,190 @@
       right: false
     };
 
-    // ==========================================================================
-    // CAMINHO B: EMPACOTADOR DE IMAGENS ORIGINAIS SEM ALTERAR PIXELS
-    // ==========================================================================
-    function applyOriginalImageDataUrl(artifactId, dataUrl) {
-      const art = SIMU_ARTIFACTS.find(a => a.id === artifactId);
-      if (!art) return;
-      art.src = dataUrl;
-      art.loaded = true;
-
-      const assetImg = document.getElementById(art.imgId);
-      if (assetImg) {
-        assetImg.setAttribute('src', dataUrl);
-      }
-
-      const planeEl = document.getElementById(art.planeId);
-      if (planeEl) {
-        planeEl.setAttribute('material', `src: #${art.imgId}; shader: flat`);
-      }
-
-      renderPackagerSlots();
-    }
-
-    function openPackagerModal() {
-      isModalOpen = true;
-      renderPackagerSlots();
-      const modal = document.getElementById('packagerModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closePackagerModal() {
-      isModalOpen = false;
-      const modal = document.getElementById('packagerModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function renderPackagerSlots() {
-      const grid = document.getElementById('packagerSlotsGrid');
-      if (!grid) return;
-
-      grid.innerHTML = SIMU_ARTIFACTS.map((art, idx) => {
-        const isEmbedded = art.src.startsWith('data:image');
-        return `
-          <div class="rounded-xl bg-simuBlack/90 border ${isEmbedded ? 'border-simuAcid/70' : 'border-white/10'} p-3 flex flex-col justify-between gap-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-mono text-[10px] text-simuPink">0${idx + 1}</span>
-              <span class="font-mono text-[10px] px-2 py-0.5 rounded ${isEmbedded ? 'bg-simuAcid/20 text-simuAcid' : 'bg-zinc-800 text-zinc-400'}">
-                ${isEmbedded ? 'EMBUTIDA 100%' : 'AGUARDANDO'}
-              </span>
-            </div>
-            <div class="h-28 rounded-lg bg-[#050608] border border-white/5 flex items-center justify-center overflow-hidden p-1">
-              <img src="${art.src}" alt="${art.title}" class="max-h-full max-w-full object-contain" />
-            </div>
-            <div>
-              <p class="font-display font-bold text-xs text-white truncate">${art.title}</p>
-              <p class="font-mono text-[10px] text-zinc-400 truncate">${art.filename}</p>
-            </div>
-            <label class="w-full py-2 rounded-lg bg-simuPanel border border-white/15 hover:border-simuAcid text-center font-mono text-[11px] text-zinc-200 hover:text-simuAcid cursor-pointer transition">
-              <i class="fa-solid fa-upload mr-1"></i>Carregar Original
-              <input type="file" accept="image/*" class="hidden" onchange="handleSingleImageUpload(event, '${art.id}')" />
-            </label>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function readFileAsExactDataUrl(file, callback) {
-      const reader = new FileReader();
-      reader.onload = (ev) => callback(ev.target.result);
-      reader.readAsDataURL(file);
-    }
-
-    function handleSingleImageUpload(event, artifactId) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      readFileAsExactDataUrl(file, (dataUrl) => {
-        applyOriginalImageDataUrl(artifactId, dataUrl);
-        showToast(`Imagem original carregada sem alterações: ${file.name}`, 'success');
-      });
-    }
-
-    function handleBatchImageUpload(event) {
-      const files = Array.from(event.target.files || []);
-      if (!files.length) return;
-
-      let matchedCount = 0;
-      files.forEach((file) => {
-        const lower = file.name.toLowerCase();
-        let target = SIMU_ARTIFACTS.find(a => a.filename.toLowerCase() === lower);
-
-        if (!target) {
-          if (lower.includes('poster-03') || lower.includes('poster 03')) target = SIMU_ARTIFACTS.find(a => a.id === 'simu-poster-03');
-          else if (lower.includes('poster-02') || lower.includes('poster 02')) target = SIMU_ARTIFACTS.find(a => a.id === 'simu-poster-02');
-          else if (lower.includes('cd')) target = SIMU_ARTIFACTS.find(a => a.id === 'simu-cd');
-        }
-
-        if (target) {
-          matchedCount++;
-          readFileAsExactDataUrl(file, (dataUrl) => {
-            applyOriginalImageDataUrl(target.id, dataUrl);
-          });
-        }
-      });
-
-      if (matchedCount > 0) {
-        showToast(`${matchedCount} arquivo(s) original(is) embutido(s) sem alterações!`, 'success');
-      } else {
-        showToast('Nenhum nome correspondente encontrado. Use os slots individuais abaixo.', 'info');
-      }
-    }
-
-    function exportStandaloneHtml() {
-      const hideBtn = document.getElementById('hidePackagerInExport').checked;
-      const cloneDoc = document.documentElement.cloneNode(true);
-
-      // Fecha modais no HTML exportado e restaura a tela inicial
-      const pModal = cloneDoc.querySelector('#packagerModal');
-      if (pModal) {
-        pModal.classList.add('hidden');
-        pModal.classList.remove('flex');
-      }
-      const iModal = cloneDoc.querySelector('#inspectModal');
-      if (iModal) {
-        iModal.classList.add('hidden');
-        iModal.classList.remove('flex');
-      }
-      const entry = cloneDoc.querySelector('#entryOverlay');
-      if (entry) {
-        entry.classList.remove('hidden');
-      }
-
-      if (hideBtn) {
-        const pkgBtn = cloneDoc.querySelector('#packagerOpenBtn');
-        if (pkgBtn) pkgBtn.remove();
-      }
-
-      // Garante que as imagens originais em Data URL fiquem salvas nas tags <img> do HTML exportado
-      SIMU_ARTIFACTS.forEach(art => {
-        const imgTag = cloneDoc.querySelector(`#${art.imgId}`);
-        if (imgTag && art.src) {
-          imgTag.setAttribute('src', art.src);
-        }
-      });
-
-      const finalHtml = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
-      const blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'index.html';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-
-      showToast('index.html definitivo baixado com suas imagens originais!', 'success');
+    // Notificações HUD discretas
+    function showToast(msg, color = '#eaff00') {
+      const box = document.getElementById('toastBox');
+      if (!box) return;
+      const item = document.createElement('div');
+      item.className = 'cyber-hud-frame rounded-xl px-4 py-2.5 font-mono text-xs text-white border-l-4 transition-opacity duration-300';
+      item.style.borderLeftColor = color;
+      item.textContent = msg;
+      box.appendChild(item);
+      setTimeout(() => {
+        item.style.opacity = '0';
+        setTimeout(() => item.remove(), 320);
+      }, 2800);
     }
 
     // ==========================================================================
     // TEXTURAS PROCEDURAIS DO AMBIENTE (CHÃO GRADE NEON & PAREDE MATRIX)
     // ==========================================================================
     function generateEnvironmentTextures() {
-      // 1. Chão Grade Neon
+      // 1. Piso Grade Neon
       const floorCanvas = document.getElementById('floorGridTex');
       if (floorCanvas) {
-        const fCtx = floorCanvas.getContext('2d');
-        fCtx.fillStyle = '#06070b';
-        fCtx.fillRect(0, 0, 512, 512);
+        const ctx = floorCanvas.getContext('2d');
+        ctx.fillStyle = '#07080d';
+        ctx.fillRect(0, 0, 512, 512);
 
-        fCtx.strokeStyle = 'rgba(0, 240, 255, 0.25)';
-        fCtx.lineWidth = 2;
-        for (let i = 0; i <= 512; i += 64) {
-          fCtx.beginPath();
-          fCtx.moveTo(i, 0);
-          fCtx.lineTo(i, 512);
-          fCtx.stroke();
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.25)';
+        ctx.lineWidth = 2;
+        const step = 64;
+        for (let i = 0; i <= 512; i += step) {
+          ctx.beginPath();
+          ctx.moveTo(i, 0);
+          ctx.lineTo(i, 512);
+          ctx.stroke();
 
-          fCtx.beginPath();
-          fCtx.moveTo(0, i);
-          fCtx.lineTo(512, i);
-          fCtx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(0, i);
+          ctx.lineTo(512, i);
+          ctx.stroke();
         }
 
-        fCtx.strokeStyle = 'rgba(255, 30, 122, 0.45)';
-        fCtx.lineWidth = 3;
-        fCtx.strokeRect(1, 1, 510, 510);
+        ctx.strokeStyle = 'rgba(255, 30, 122, 0.5)';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(1, 1, 510, 510);
       }
 
-      // 2. Parede Matrix Sutil
+      // 2. Parede Matrix / Código Digital
       const wallCanvas = document.getElementById('matrixWallTex');
       if (wallCanvas) {
-        const wCtx = wallCanvas.getContext('2d');
-        wCtx.fillStyle = '#090b10';
-        wCtx.fillRect(0, 0, 512, 512);
-        wCtx.font = '14px monospace';
-        const chars = '01SIMU9842';
-        for (let x = 8; x < 512; x += 24) {
-          for (let y = 18; y < 512; y += 22) {
-            if (Math.random() > 0.45) {
-              wCtx.fillStyle = Math.random() > 0.85 ? 'rgba(234,255,0,0.22)' : 'rgba(57,255,20,0.16)';
-              wCtx.fillText(chars[Math.floor(Math.random() * chars.length)], x, y);
-            }
+        const ctx = wallCanvas.getContext('2d');
+        ctx.fillStyle = '#0b0d13';
+        ctx.fillRect(0, 0, 512, 512);
+
+        ctx.font = '14px monospace';
+        const chars = '0123456789SIMULACRO#$%';
+        for (let x = 8; x < 512; x += 22) {
+          for (let y = 16; y < 512; y += 20) {
+            const ch = chars[Math.floor(Math.random() * chars.length)];
+            const alpha = (Math.random() * 0.22 + 0.04).toFixed(2);
+            ctx.fillStyle = Math.random() > 0.85
+              ? `rgba(234, 255, 0, ${alpha})`
+              : `rgba(57, 255, 20, ${alpha})`;
+            ctx.fillText(ch, x, y);
           }
         }
       }
     }
 
     // ==========================================================================
-    // ELEMENTOS 3D FLUTUANTES NA SALA (ALGARISMOS MATRIX, ESTRELAS E PONTOS NEON)
+    // ELEMENTOS ATMOSFÉRICOS FLUTUANTES (ALGARISMOS MATRIX, ESTRELAS & PONTOS)
     // ==========================================================================
     function populateFloatingAtmosphere() {
       const container = document.getElementById('floatingAtmosphere');
       if (!container) return;
 
-      const palette = ['#eaff00', '#00f0ff', '#ff1e7a', '#39ff14', '#9d4edd'];
-      const matrixGlyphs = ['0', '1', '01', '10', '84', '22', 'SIMU', '09', '77', '11'];
+      const glyphs = ['0', '1', '7', '9', 'S', 'I', 'M', 'U', '✦', '✧'];
+      const palette = ['#39ff14', '#00f0ff', '#ff1e7a', '#eaff00'];
 
-      // 1. Algarismos Matrix flutuando e derivando suavemente pelo espaço
-      for (let i = 0; i < 34; i++) {
-        const textEl = document.createElement('a-text');
-        const x = (Math.random() - 0.5) * 14.5;
-        const y = 0.7 + Math.random() * 4.2;
-        const z = -9.2 + Math.random() * 14.2;
-
-        // Mantém o corredor central bem visível sem obstruir o CD ou os pôsteres
-        if (Math.abs(x) < 1.3 && z < -5.2) continue;
-
-        const glyph = matrixGlyphs[i % matrixGlyphs.length];
-        const color = i % 4 === 0 ? '#eaff00' : '#39ff14';
-        const rotY = Math.floor(Math.random() * 360);
-        const driftY = (Math.random() * 0.45 + 0.2).toFixed(2);
-        const dur = 3500 + Math.floor(Math.random() * 4000);
-
-        textEl.setAttribute('value', glyph);
-        textEl.setAttribute('position', `${x.toFixed(2)} ${y.toFixed(2)} ${z.toFixed(2)}`);
-        textEl.setAttribute('rotation', `0 ${rotY} 0`);
-        textEl.setAttribute('color', color);
-        textEl.setAttribute('opacity', (0.35 + Math.random() * 0.4).toFixed(2));
-        textEl.setAttribute('width', (1.8 + Math.random() * 1.4).toFixed(2));
-        textEl.setAttribute('align', 'center');
-        textEl.setAttribute('animation', `property: position; dir: alternate; dur: ${dur}; easing: easeInOutSine; loop: true; to: ${x.toFixed(2)} ${(y + parseFloat(driftY)).toFixed(2)} ${z.toFixed(2)}`);
-
-        container.appendChild(textEl);
-      }
-
-      // 2. Pontos brilhantes flutuantes (orbes de luz)
       for (let i = 0; i < 42; i++) {
-        const orb = document.createElement('a-sphere');
-        const x = (Math.random() - 0.5) * 15.2;
-        const y = 0.45 + Math.random() * 4.7;
-        const z = -9.5 + Math.random() * 15;
+        const x = (Math.random() * 14 - 7).toFixed(2);
+        const y = (Math.random() * 3.8 + 0.8).toFixed(2);
+        const z = (Math.random() * 14 - 9).toFixed(2);
         const color = palette[i % palette.length];
-        const radius = (0.018 + Math.random() * 0.025).toFixed(3);
-        const driftX = (x + (Math.random() - 0.5) * 0.9).toFixed(2);
-        const driftY = (y + (Math.random() - 0.5) * 0.8).toFixed(2);
-        const driftZ = (z + (Math.random() - 0.5) * 0.9).toFixed(2);
-        const dur = 4000 + Math.floor(Math.random() * 5000);
+        const dur = Math.floor(Math.random() * 4000 + 3500);
+        const dy = (parseFloat(y) + (Math.random() * 0.6 + 0.25)).toFixed(2);
 
-        orb.setAttribute('radius', radius);
-        orb.setAttribute('position', `${x.toFixed(2)} ${y.toFixed(2)} ${z.toFixed(2)}`);
-        orb.setAttribute('material', `color: ${color}; emissive: ${color}; emissiveIntensity: 1.8; shader: flat`);
-        orb.setAttribute('animation', `property: position; dir: alternate; dur: ${dur}; easing: easeInOutSine; loop: true; to: ${driftX} ${driftY} ${driftZ}`);
-
-        container.appendChild(orb);
-      }
-
-      // 3. Estrelas / Cristais de 4 pontas (octaedros) girando e flutuando
-      for (let i = 0; i < 16; i++) {
-        const star = document.createElement('a-octahedron');
-        const x = (Math.random() - 0.5) * 14;
-        const y = 1.2 + Math.random() * 3.8;
-        const z = -9 + Math.random() * 14;
-        if (Math.abs(x) < 1.5 && z < -5.5) continue;
-
-        const color = i % 2 === 0 ? '#eaff00' : '#00f0ff';
-        const rotDur = 6000 + Math.floor(Math.random() * 6000);
-        const floatDur = 3200 + Math.floor(Math.random() * 3000);
-
-        star.setAttribute('radius', '0.075');
-        star.setAttribute('scale', '0.65 1.35 0.65');
-        star.setAttribute('position', `${x.toFixed(2)} ${y.toFixed(2)} ${z.toFixed(2)}`);
-        star.setAttribute('material', `color: ${color}; emissive: ${color}; emissiveIntensity: 1.5; wireframe: ${i % 3 === 0}`);
-        star.setAttribute('animation__spin', `property: rotation; to: 0 360 360; loop: true; easing: linear; dur: ${rotDur}`);
-        star.setAttribute('animation__bob', `property: position; dir: alternate; loop: true; easing: easeInOutSine; dur: ${floatDur}; to: ${x.toFixed(2)} ${(y + 0.35).toFixed(2)} ${z.toFixed(2)}`);
-
-        container.appendChild(star);
+        if (i % 3 === 0) {
+          // Ponto brilhante flutuante
+          const orb = document.createElement('a-sphere');
+          orb.setAttribute('radius', (Math.random() * 0.025 + 0.015).toFixed(3));
+          orb.setAttribute('position', `${x} ${y} ${z}`);
+          orb.setAttribute('material', `color: ${color}; emissive: ${color}; emissiveIntensity: 1.8; shader: flat`);
+          orb.setAttribute('animation', `property: position; to: ${x} ${dy} ${z}; dir: alternate; dur: ${dur}; loop: true; easing: easeInOutSine`);
+          container.appendChild(orb);
+        } else if (i % 3 === 1) {
+          // Estrela octaedro giratória
+          const star = document.createElement('a-octahedron');
+          star.setAttribute('radius', (Math.random() * 0.045 + 0.03).toFixed(3));
+          star.setAttribute('position', `${x} ${y} ${z}`);
+          star.setAttribute('material', `color: ${color}; emissive: ${color}; emissiveIntensity: 1.4; wireframe: ${i % 2 === 0}`);
+          star.setAttribute('animation__float', `property: position; to: ${x} ${dy} ${z}; dir: alternate; dur: ${dur}; loop: true; easing: easeInOutSine`);
+          star.setAttribute('animation__spin', `property: rotation; to: 0 360 0; dur: ${dur + 2000}; loop: true; easing: linear`);
+          container.appendChild(star);
+        } else {
+          // Algarismo Matrix / caractere flutuante
+          const txt = document.createElement('a-text');
+          const symbol = glyphs[i % glyphs.length];
+          txt.setAttribute('value', symbol);
+          txt.setAttribute('position', `${x} ${y} ${z}`);
+          txt.setAttribute('color', color);
+          txt.setAttribute('align', 'center');
+          txt.setAttribute('width', (Math.random() * 1.4 + 1.4).toFixed(2));
+          txt.setAttribute('animation', `property: position; to: ${x} ${dy} ${z}; dir: alternate; dur: ${dur}; loop: true; easing: easeInOutSine`);
+          container.appendChild(txt);
+        }
       }
     }
 
     // ==========================================================================
-    // CONTROLE DE ENTRADA, TELEPORTE E CAMINHADA EM PRIMEIRA PESSOA
+    // NAVEGAÇÃO, TELEPORTE E ENTRADA NA GALERIA 3D
     // ==========================================================================
     function enterVirtualGallery(withAudio = false) {
       const overlay = document.getElementById('entryOverlay');
-      overlay.classList.add('hidden');
-      if (withAudio && !isAudioPlaying) {
+      if (overlay) {
+        overlay.classList.add('hidden');
+      }
+      if (withAudio && !audioEnabled) {
         toggleSimuAudio();
       }
-      showToast('Use W A S D ou as setas para caminhar pela galeria.', 'info');
+      showToast('Bem-vindo à Galeria SIMULACRO 3D. Use WASD ou clique nas obras.', '#eaff00');
     }
 
     function showEntryHelp() {
-      document.getElementById('entryOverlay').classList.remove('hidden');
-    }
-
-    function setVirtualMove(dir, active) {
-      moveState[dir] = active;
+      const overlay = document.getElementById('entryOverlay');
+      if (overlay) {
+        overlay.classList.remove('hidden');
+      }
     }
 
     function teleportTo(artifactId) {
-      const art = SIMU_ARTIFACTS.find(a => a.id === artifactId);
-      if (!art) return;
+      const art = ARTIFACTS[artifactId];
       const rig = document.getElementById('playerRig');
-      const cam = document.getElementById('playerCamera');
-      rig.setAttribute('position', `${art.playerTeleport.x} 0 ${art.playerTeleport.z}`);
-      rig.setAttribute('rotation', `0 ${art.playerTeleport.rotY} 0`);
-      if (cam && cam.components['look-controls']) {
-        cam.components['look-controls'].yawObject.rotation.y = 0;
-        cam.components['look-controls'].pitchObject.rotation.x = 0;
-      }
-      showToast(`Posicionando em frente a: ${art.title}`, 'info');
+      if (!art || !rig) return;
+
+      rig.setAttribute('position', `${art.teleportPos.x} ${art.teleportPos.y} ${art.teleportPos.z}`);
+      rig.setAttribute('rotation', `0 ${art.teleportRotY} 0`);
+      showToast(`Teleportado para: ${art.title}`, '#00f0ff');
     }
 
-    // Loop de movimentação suave com colisão nos limites da sala
-    function startPlayerMovementLoop() {
-      const rig = document.getElementById('playerRig');
-      const cam = document.getElementById('playerCamera');
-      const speed = 0.085;
-      let lastTime = performance.now();
-
-      function tick(now) {
-        const dt = Math.min((now - lastTime) / 16.67, 2.5);
-        lastTime = now;
-
-        if (!isModalOpen && rig && cam) {
-          const rigRotY = THREE.MathUtils.degToRad(rig.getAttribute('rotation').y || 0);
-          const camYaw = cam.object3D ? cam.object3D.rotation.y : 0;
-          const totalYaw = rigRotY + camYaw;
-
-          let moveZ = 0;
-          let moveX = 0;
-          if (moveState.forward) moveZ -= 1;
-          if (moveState.backward) moveZ += 1;
-          if (moveState.left) moveX -= 1;
-          if (moveState.right) moveX += 1;
-
-          const pos = rig.getAttribute('position');
-          if (moveZ !== 0 || moveX !== 0) {
-            const len = Math.hypot(moveX, moveZ);
-            moveX /= len;
-            moveZ /= len;
-
-            const dx = (moveX * Math.cos(totalYaw) + moveZ * Math.sin(totalYaw)) * speed * dt;
-            const dz = (-moveX * Math.sin(totalYaw) + moveZ * Math.cos(totalYaw)) * speed * dt;
-
-            const nextX = Math.max(-6.8, Math.min(6.8, pos.x + dx));
-            const nextZ = Math.max(-8.8, Math.min(5.6, pos.z + dz));
-
-            // Colisão apenas com o pedestal central do CD em (0, -7.2)
-            const distPedestal = Math.hypot(nextX - 0, nextZ - (-7.2));
-            if (distPedestal > 1.75) {
-              rig.setAttribute('position', `${nextX} ${pos.y} ${nextZ}`);
-            }
-          }
-
-          // Verifica proximidade com alguma obra para exibir o prompt [E]
-          checkProximityToExhibits(rig.getAttribute('position'));
-        }
-
-        requestAnimationFrame(tick);
-      }
-
-      requestAnimationFrame(tick);
-    }
-
-    function checkProximityToExhibits(playerPos) {
-      let found = null;
-      let minDist = 3.1;
-
-      SIMU_ARTIFACTS.forEach(art => {
-        const d = Math.hypot(playerPos.x - art.stationPos.x, playerPos.z - art.stationPos.z);
-        if (d < minDist) {
-          minDist = d;
-          found = art;
-        }
-      });
-
-      const promptBox = document.getElementById('proximityPrompt');
-      const promptLabel = document.getElementById('proximityLabel');
-      const crosshair = document.getElementById('crosshair');
-
-      if (found) {
-        nearestArtifact = found;
-        promptLabel.textContent = `Inspecionar: ${found.title}`;
-        promptBox.classList.remove('hidden');
-        crosshair.classList.add('active-target');
-      } else {
-        nearestArtifact = null;
-        promptBox.classList.add('hidden');
-        crosshair.classList.remove('active-target');
-      }
-    }
-
-    function inspectNearestArtifact() {
-      if (nearestArtifact) {
-        openInspectModal(nearestArtifact.id);
+    function setVirtualMove(direction, active) {
+      if (direction in moveState) {
+        moveState[direction] = active;
       }
     }
 
     // ==========================================================================
-    // INTERAÇÃO COM AS OBRAS EXPOSTAS E MODAL 3D DE DETALHES
+    // MODAL DE INSPEÇÃO DA OBRA (COM INTERATIVIDADE 3D)
     // ==========================================================================
-    function bindExhibitClicks() {
-      document.querySelectorAll('.clickable').forEach(el => {
-        el.addEventListener('click', () => {
-          const artId = el.getAttribute('data-artifact');
-          if (artId) openInspectModal(artId);
-        });
-      });
-    }
-
     function openInspectModal(artifactId) {
-      const art = SIMU_ARTIFACTS.find(a => a.id === artifactId) || SIMU_ARTIFACTS[0];
+      const art = ARTIFACTS[artifactId];
+      if (!art) return;
+
+      currentModalId = artifactId;
       isModalOpen = true;
 
       document.getElementById('modalCodeBadge').textContent = art.code;
       document.getElementById('modalTitle').textContent = art.title;
       document.getElementById('modalDescription').textContent = art.description;
-      document.getElementById('modalMeta').textContent = `Arquivo Original: ${art.filename} • Autoria: Gabi Pereira`;
+      document.getElementById('modalMeta').textContent = art.meta;
 
       const imgEl = document.getElementById('modalImage');
-      const assetImg = document.getElementById(art.imgId);
-      imgEl.src = (assetImg && assetImg.getAttribute('src')) ? assetImg.getAttribute('src') : art.src;
+      const assetImg = document.getElementById(art.imgElId);
+      imgEl.src = (assetImg && assetImg.src) ? assetImg.src : art.src;
 
+      // Reseta rotação do CD e mostra botão específico se for mídia física
+      isCdSpinning = false;
+      imgEl.classList.remove('cd-spinning');
       const spinBtn = document.getElementById('modalSpinCdBtn');
+      const spinLabel = document.getElementById('modalSpinCdLabel');
       if (art.isDisc) {
         spinBtn.classList.remove('hidden');
+        spinLabel.textContent = 'Girar Disco';
       } else {
         spinBtn.classList.add('hidden');
-        cdSpinning = false;
-        imgEl.classList.remove('cd-spinning');
-        document.getElementById('modalSpinCdLabel').textContent = 'Girar Disco';
       }
 
       const modal = document.getElementById('inspectModal');
@@ -1150,45 +839,177 @@
 
     function closeInspectModal() {
       isModalOpen = false;
+      currentModalId = null;
       const modal = document.getElementById('inspectModal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+
+      const card = document.getElementById('modalTiltCard');
+      if (card) {
+        card.style.transform = 'rotateX(0deg) rotateY(0deg)';
+      }
     }
 
-    // Interatividade 3D no palco do modal
-    const modalStageEl = document.getElementById('modalStage');
-    const modalTiltCardEl = document.getElementById('modalTiltCard');
-
-    modalStageEl.addEventListener('mousemove', (e) => {
-      if (!modalTiltEnabled) return;
-      const rect = modalStageEl.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width - 0.5;
-      const y = (e.clientY - rect.top) / rect.height - 0.5;
-      modalTiltCardEl.style.transform = `rotateY(${x * 16}deg) rotateX(${-y * 16}deg)`;
-    });
-
-    modalStageEl.addEventListener('mouseleave', () => {
-      modalTiltCardEl.style.transform = 'rotateY(0deg) rotateX(0deg)';
-    });
+    function inspectNearestArtifact() {
+      if (nearestArtifact) {
+        openInspectModal(nearestArtifact.id);
+      }
+    }
 
     function toggleModalTilt() {
       modalTiltEnabled = !modalTiltEnabled;
-      document.getElementById('modalTiltLabel').textContent = `Interatividade 3D: ${modalTiltEnabled ? 'ON' : 'OFF'}`;
+      const label = document.getElementById('modalTiltLabel');
+      if (label) {
+        label.textContent = `Interatividade 3D: ${modalTiltEnabled ? 'ON' : 'OFF'}`;
+      }
       if (!modalTiltEnabled) {
-        modalTiltCardEl.style.transform = 'rotateY(0deg) rotateX(0deg)';
+        const card = document.getElementById('modalTiltCard');
+        if (card) card.style.transform = 'rotateX(0deg) rotateY(0deg)';
       }
     }
 
     function toggleCdSpin() {
+      isCdSpinning = !isCdSpinning;
       const imgEl = document.getElementById('modalImage');
-      cdSpinning = !cdSpinning;
-      if (cdSpinning) {
+      const label = document.getElementById('modalSpinCdLabel');
+      if (isCdSpinning) {
         imgEl.classList.add('cd-spinning');
-        document.getElementById('modalSpinCdLabel').textContent = 'Pausar Disco';
+        label.textContent = 'Pausar Disco';
       } else {
         imgEl.classList.remove('cd-spinning');
-        document.getElementById('modalSpinCdLabel').textContent = 'Girar Disco';
+        label.textContent = 'Girar Disco';
       }
+    }
+
+    // ==========================================================================
+    // ÁUDIO AMBIENTE DARKWAVE / SYNTH (TONE.JS)
+    // ==========================================================================
+    async function toggleSimuAudio() {
+      const btnLabel = document.getElementById('audioBtnLabel');
+      try {
+        if (!audioEnabled) {
+          await Tone.start();
+          if (!ambientSynth) {
+            const reverb = new Tone.Reverb({ decay: 4.5, wet: 0.55 }).toDestination();
+            ambientSynth = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'sawtooth' },
+              envelope: { attack: 1.2, decay: 0.8, sustain: 0.6, release: 2.5 },
+              volume: -20
+            }).connect(reverb);
+
+            const chords = [
+              ['C2', 'G2', 'Eb3', 'Bb3'],
+              ['Ab1', 'Eb2', 'C3', 'G3'],
+              ['F1', 'C2', 'Ab2', 'Eb3'],
+              ['G1', 'D2', 'B2', 'F3']
+            ];
+            let step = 0;
+            ambientLoop = new Tone.Loop((time) => {
+              ambientSynth.triggerAttackRelease(chords[step % chords.length], '2n', time);
+              step++;
+            }, '1m');
+          }
+          Tone.Transport.bpm.value = 84;
+          ambientLoop.start(0);
+          Tone.Transport.start();
+          audioEnabled = true;
+          if (btnLabel) btnLabel.textContent = 'ÁUDIO: ON';
+          showToast('Trilha ambiente Darkwave ativada.', '#00f0ff');
+        } else {
+          if (ambientLoop) ambientLoop.stop();
+          Tone.Transport.stop();
+          audioEnabled = false;
+          if (btnLabel) btnLabel.textContent = 'ÁUDIO: OFF';
+          showToast('Áudio ambiente desativado.', '#ff1e7a');
+        }
+      } catch (err) {
+        showToast('Não foi possível iniciar o áudio neste navegador.', '#ff1e7a');
+      }
+    }
+
+    // ==========================================================================
+    // LOOP DE MOVIMENTAÇÃO DO JOGADOR & DETECÇÃO DE PROXIMIDADE
+    // ==========================================================================
+    function startPlayerMovementLoop() {
+      const rig = document.getElementById('playerRig');
+      const cam = document.getElementById('playerCamera');
+      const promptBox = document.getElementById('proximityPrompt');
+      const promptLabel = document.getElementById('proximityLabel');
+      const crosshair = document.getElementById('crosshair');
+
+      let lastTime = performance.now();
+
+      function tick(now) {
+        const dt = Math.min((now - lastTime) / 1000, 0.1);
+        lastTime = now;
+
+        if (rig && cam && !isModalOpen) {
+          const speed = 4.2 * dt;
+          const pos = rig.getAttribute('position');
+          const rigRot = rig.getAttribute('rotation') || { y: 0 };
+          const camRot = cam.getAttribute('rotation') || { y: 0 };
+          const totalYawRad = THREE.MathUtils.degToRad((rigRot.y || 0) + (camRot.y || 0));
+
+          let dx = 0;
+          let dz = 0;
+
+          if (moveState.forward) {
+            dx -= Math.sin(totalYawRad) * speed;
+            dz -= Math.cos(totalYawRad) * speed;
+          }
+          if (moveState.backward) {
+            dx += Math.sin(totalYawRad) * speed;
+            dz += Math.cos(totalYawRad) * speed;
+          }
+          if (moveState.left) {
+            dx -= Math.cos(totalYawRad) * speed;
+            dz += Math.sin(totalYawRad) * speed;
+          }
+          if (moveState.right) {
+            dx += Math.cos(totalYawRad) * speed;
+            dz -= Math.sin(totalYawRad) * speed;
+          }
+
+          if (dx !== 0 || dz !== 0) {
+            // Limites físicos da sala e colisão básica com o pedestal central
+            let nextX = Math.max(-7.3, Math.min(7.3, pos.x + dx));
+            let nextZ = Math.max(-9.3, Math.min(6.0, pos.z + dz));
+
+            const inPedestalX = Math.abs(nextX) < 1.35;
+            const inPedestalZ = nextZ > -8.1 && nextZ < -6.1;
+            if (!(inPedestalX && inPedestalZ)) {
+              rig.setAttribute('position', { x: nextX, y: pos.y, z: nextZ });
+            }
+          }
+
+          // Verifica proximidade com cada obra exposta
+          const currentPos = rig.getAttribute('position');
+          let closest = null;
+          let closestDist = Infinity;
+
+          Object.values(ARTIFACTS).forEach((art) => {
+            const dist = Math.hypot(currentPos.x - art.exhibitPos.x, currentPos.z - art.exhibitPos.z);
+            if (dist < 3.6 && dist < closestDist) {
+              closest = art;
+              closestDist = dist;
+            }
+          });
+
+          nearestArtifact = closest;
+          if (nearestArtifact) {
+            promptBox.classList.remove('hidden');
+            promptLabel.textContent = `Inspecionar: ${nearestArtifact.title}`;
+            crosshair.classList.add('active-target');
+          } else {
+            promptBox.classList.add('hidden');
+            crosshair.classList.remove('active-target');
+          }
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      requestAnimationFrame(tick);
     }
 
     // ==========================================================================
@@ -1197,11 +1018,6 @@
     document.addEventListener('keydown', (e) => {
       const code = e.code;
       if (code === 'Escape') {
-        const pModal = document.getElementById('packagerModal');
-        if (pModal && !pModal.classList.contains('hidden')) {
-          closePackagerModal();
-          return;
-        }
         if (isModalOpen) {
           closeInspectModal();
           return;
@@ -1211,6 +1027,7 @@
         inspectNearestArtifact();
         return;
       }
+
       if (code === 'KeyW' || code === 'ArrowUp') moveState.forward = true;
       if (code === 'KeyS' || code === 'ArrowDown') moveState.backward = true;
       if (code === 'KeyA' || code === 'ArrowLeft') moveState.left = true;
@@ -1226,84 +1043,39 @@
     });
 
     // ==========================================================================
-    // TRILHA SONORA AMBIENTE SYNTH / CYBERPUNK (TONE.JS)
+    // INICIALIZAÇÃO DA CENA, CLIQUES NAS OBRAS E INCLINAÇÃO 3D DO MODAL
     // ==========================================================================
-    let isAudioPlaying = false;
-    let audioLoop = null;
-
-    async function toggleSimuAudio() {
-      const btn = document.getElementById('audioToggleBtn');
-      const label = document.getElementById('audioBtnLabel');
-
-      if (!isAudioPlaying) {
-        try {
-          await Tone.start();
-          const filter = new Tone.Filter(360, 'lowpass').toDestination();
-          const reverb = new Tone.Reverb({ decay: 5, wet: 0.5 }).connect(filter);
-
-          const drone = new Tone.PolySynth(Tone.Synth, {
-            oscillator: { type: 'sawtooth' },
-            envelope: { attack: 1.5, decay: 0.8, sustain: 0.7, release: 3 }
-          }).connect(reverb);
-          drone.volume.value = -18;
-
-          const pulse = new Tone.MonoSynth({
-            oscillator: { type: 'square' },
-            envelope: { attack: 0.01, decay: 0.18, sustain: 0.1, release: 0.3 }
-          }).connect(filter);
-          pulse.volume.value = -16;
-
-          const notes = ['D1', 'D1', 'F1', 'A1', 'C2', 'A1', 'G1', 'F1'];
-          let step = 0;
-
-          audioLoop = new Tone.Loop((time) => {
-            pulse.triggerAttackRelease(notes[step % notes.length], '8n', time);
-            if (step % 8 === 0) {
-              drone.triggerAttackRelease(['D3', 'F3', 'A3'], '1m', time);
-            }
-            step++;
-          }, '8n').start(0);
-
-          Tone.Transport.bpm.value = 96;
-          Tone.Transport.start();
-
-          isAudioPlaying = true;
-          label.textContent = 'ÁUDIO: ON';
-          btn.classList.add('border-simuAcid', 'text-simuAcid');
-          showToast('Ambiência sonora SIMULACRO ativada.', 'info');
-        } catch (e) {
-          showToast('Não foi possível iniciar o áudio.', 'error');
-        }
-      } else {
-        Tone.Transport.stop();
-        if (audioLoop) {
-          audioLoop.dispose();
-          audioLoop = null;
-        }
-        isAudioPlaying = false;
-        label.textContent = 'ÁUDIO: OFF';
-        btn.classList.remove('border-simuAcid', 'text-simuAcid');
-      }
-    }
-
-    function showToast(msg, type = 'info') {
-      const box = document.getElementById('toastBox');
-      const el = document.createElement('div');
-      const border = type === 'success' ? 'border-simuAcid text-simuAcid' : 'border-simuCyan text-simuCyan';
-      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl bg-simuPanel/95 border ${border} font-mono text-xs shadow-xl transition-all duration-300`;
-      el.textContent = msg;
-      box.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        setTimeout(() => el.remove(), 300);
-      }, 3000);
-    }
-
     window.addEventListener('DOMContentLoaded', () => {
       generateEnvironmentTextures();
       populateFloatingAtmosphere();
-      bindExhibitClicks();
       startPlayerMovementLoop();
+
+      // Conecta clique direto nos planos das obras 3D
+      document.querySelectorAll('.clickable').forEach((el) => {
+        el.addEventListener('click', () => {
+          const artId = el.getAttribute('data-artifact');
+          if (artId) openInspectModal(artId);
+        });
+      });
+
+      // Inclinação 3D interativa no palco do modal
+      const stage = document.getElementById('modalStage');
+      const card = document.getElementById('modalTiltCard');
+      if (stage && card) {
+        stage.addEventListener('mousemove', (e) => {
+          if (!modalTiltEnabled) return;
+          const rect = stage.getBoundingClientRect();
+          const relX = (e.clientX - rect.left) / rect.width - 0.5;
+          const relY = (e.clientY - rect.top) / rect.height - 0.5;
+          const rotY = (relX * 22).toFixed(2);
+          const rotX = (-relY * 22).toFixed(2);
+          card.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+        });
+
+        stage.addEventListener('mouseleave', () => {
+          card.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        });
+      }
     });
   </script>
 </body>
